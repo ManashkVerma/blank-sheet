@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     }
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-3.6-flash",
+      model: "gemini-3.8-flash",
       systemInstruction: systemPrompt,
     });
 
