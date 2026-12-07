@@ -3,6 +3,8 @@
 import { convertToExcalidrawElements } from "@excalidraw/excalidraw";
 import { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import {
+  Cloud,
+  GitBranch,
   Monitor,
   Network,
   PencilRuler,
@@ -69,6 +71,7 @@ function AIFloatingSidebar({ excalidrawAPI, setShowAiSidebar }: Props) {
   const [selectedTool, setSelectedTool] = useState("Generate Diagrams");
   const [prompt, setPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const AI_PLACEHOLDER_ID = "ai_generation_placeholder";
 
@@ -379,6 +382,150 @@ Do not generate markdown.
 Return JSON only.
 `.trim(),
     },
+
+    {
+      name: "Cloud & K8s",
+      description: "AWS, GCP, Azure & K8s topologies",
+      icon: <Cloud size={18} />,
+      color: "text-emerald-600",
+      bgColor: "bg-emerald-50",
+      borderColor: "hover:border-emerald-200",
+
+      systemPrompt: `
+You are a principal cloud & platform architect.
+
+Create a semantic cloud infrastructure or Kubernetes topology diagram.
+
+DO NOT generate coordinates.
+
+Return:
+
+{
+  "type": "cloud-infra",
+  "nodes": [
+    {
+      "id": "ingress",
+      "type": "gateway",
+      "label": "Load Balancer / Ingress"
+    },
+    {
+      "id": "cluster",
+      "type": "cluster",
+      "label": "Kubernetes Pods"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Managed PostgreSQL"
+    }
+  ],
+  "edges": [
+    {
+      "from": "ingress",
+      "to": "cluster",
+      "label": "HTTPS / TLS"
+    },
+    {
+      "from": "cluster",
+      "to": "db",
+      "label": "Private VPC"
+    }
+  ]
+}
+
+Possible node types:
+gateway
+cluster
+service
+database
+cache
+storage
+queue
+
+Rules:
+- Include networking boundaries, gateways, compute, and data stores where relevant.
+- Every ID must be unique.
+- Every edge must reference valid node IDs.
+- Do not generate x/y coordinates.
+- Do not generate markdown.
+- JSON only.
+`.trim(),
+    },
+
+    {
+      name: "CI/CD Pipeline",
+      description: "Build, test & deploy workflows",
+      icon: <GitBranch size={18} />,
+      color: "text-indigo-600",
+      bgColor: "bg-indigo-50",
+      borderColor: "hover:border-indigo-200",
+
+      systemPrompt: `
+You are a senior DevOps & release engineer.
+
+Create a semantic CI/CD pipeline diagram.
+
+DO NOT generate coordinates.
+
+Return:
+
+{
+  "type": "cicd-pipeline",
+  "nodes": [
+    {
+      "id": "commit",
+      "type": "start",
+      "label": "Git Push / PR"
+    },
+    {
+      "id": "ci",
+      "type": "stage",
+      "label": "Lint, Test & Build"
+    },
+    {
+      "id": "scan",
+      "type": "decision",
+      "label": "Trivy Scan Pass?"
+    },
+    {
+      "id": "deploy",
+      "type": "end",
+      "label": "Deploy to Cloud"
+    }
+  ],
+  "edges": [
+    {
+      "from": "commit",
+      "to": "ci"
+    },
+    {
+      "from": "ci",
+      "to": "scan"
+    },
+    {
+      "from": "scan",
+      "to": "deploy",
+      "label": "Yes"
+    }
+  ]
+}
+
+Possible node types:
+start
+stage
+decision
+registry
+end
+
+Rules:
+- Show clear build, security scan, artifact, and deployment stages.
+- Every ID must be unique.
+- Every edge must reference valid node IDs.
+- Do not generate x/y coordinates.
+- Do not generate markdown.
+- JSON only.
+`.trim(),
+    },
   ];
 
   const selectedToolData =
@@ -435,7 +582,8 @@ Return JSON only.
         duration: 500,
       });
     } catch (error) {
-      console.error("Failed to create Excalidraw elements:", error);
+      console.warn("Failed to create Excalidraw elements:", error);
+      setErrorMessage("Failed to render the generated diagram. Please try again.");
     }
   }
 
@@ -451,6 +599,7 @@ Return JSON only.
 
     try {
       setIsGenerating(true);
+      setErrorMessage(null);
 
       const finalPrompt = `
         ${selectedToolData.systemPrompt}
@@ -458,8 +607,6 @@ Return JSON only.
         USER REQUEST:
         ${trimmedPrompt}
       `.trim();
-
-      console.log("Sending prompt to Gemini:", finalPrompt);
 
       const response = await fetch("/api/gemini", {
         method: "POST",
@@ -475,33 +622,35 @@ Return JSON only.
       });
 
       if (!response.ok) {
-        throw new Error(`Gemini API request failed: ${response.status}`);
+        const errorData = await response.json().catch(() => null);
+        setErrorMessage(
+          errorData?.error || `AI request failed (${response.status}). Please try again.`,
+        );
+        return;
       }
 
       const data = await response.json();
-
-      console.log("Gemini response:", data);
 
       addGeminiDiagram(data.result);
 
       setPrompt("");
     } catch (error) {
-      console.error("AI generation failed:", error);
+      console.warn("AI generation failed:", error);
+      setErrorMessage("Unable to reach the AI service. Please try again.");
     } finally {
       setIsGenerating(false);
     }
   }
 
   return (
-    <div className="absolute bottom-24 right-6 z-50 w-[400px] overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-white via-white to-gray-50 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)]">
+    <div className="absolute bottom-24 right-6 z-50 flex max-h-[calc(100vh-7rem)] w-[440px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-white via-white to-gray-50 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)]">
       <Header setShowAiSidebar={setShowAiSidebar} />
 
       {/* Content */}
-      <div className="p-5">
+      <div className="flex-1 overflow-y-auto p-5">
         <Heading />
 
         {/* Tools */}
-        {/* <div className="grid grid-cols-2 gap-2"> */}
         <Tools
           AITools={AITools}
           selectedTool={selectedTool}
@@ -515,6 +664,15 @@ Return JSON only.
             setPrompt={setPrompt}
             selectedTool={selectedTool}
           />
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mt-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+            >
+              {errorMessage}
+            </div>
+          )}
 
           {/* Generate row */}
           <GenerateRow

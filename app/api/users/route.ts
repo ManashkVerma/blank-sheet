@@ -1,4 +1,5 @@
 import { db, users } from "@/db";
+import { logger } from "@/lib/logger";
 import { currentUser } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
@@ -42,7 +43,9 @@ export async function POST() {
 
     return NextResponse.json(result[0], { status: 201 });
   } catch (error) {
-    console.error("POST /api/users failed:", error);
+    logger.error("POST /api/users failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
 
     return NextResponse.json(
       { message: "Internal server error" },

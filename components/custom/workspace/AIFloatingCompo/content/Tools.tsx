@@ -7,7 +7,7 @@ type Props = {AITools:any, selectedTool: any, setSelectedTool:any}
 
 function Tools({AITools, selectedTool, setSelectedTool}: Props) {
   return (
-    <div className="gap-7 w-full">
+    <div className="grid w-full grid-cols-2 gap-2">
       {AITools.map((tool: any) => {
         const isSelected = selectedTool === tool.name;
 
@@ -17,7 +17,7 @@ function Tools({AITools, selectedTool, setSelectedTool}: Props) {
             type="button"
             onClick={() => setSelectedTool(tool.name)}
             className={`
-                  group relative flex items-center gap-3 rounded-xl border p-3
+                  group relative flex w-full min-w-0 items-center gap-2.5 rounded-xl border p-2.5
                   text-left transition-all duration-200
                   hover:-translate-y-0.5 hover:bg-white hover:shadow-sm
 

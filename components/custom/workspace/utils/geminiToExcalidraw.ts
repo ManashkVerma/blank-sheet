@@ -173,6 +173,48 @@ function getColors(
     };
   }
 
+  if (diagramType === "cloud-infra") {
+    if (type === "database" || type === "storage" || type === "cache") {
+      return {
+        backgroundColor: "#ecfdf5",
+        strokeColor: "#059669",
+      };
+    }
+
+    if (type === "gateway") {
+      return {
+        backgroundColor: "#eff6ff",
+        strokeColor: "#2563eb",
+      };
+    }
+
+    return {
+      backgroundColor: "#f0fdf4",
+      strokeColor: "#16a34a",
+    };
+  }
+
+  if (diagramType === "cicd-pipeline") {
+    if (type === "decision") {
+      return {
+        backgroundColor: "#fef3c7",
+        strokeColor: "#d97706",
+      };
+    }
+
+    if (type === "start" || type === "end") {
+      return {
+        backgroundColor: "#dcfce7",
+        strokeColor: "#16a34a",
+      };
+    }
+
+    return {
+      backgroundColor: "#eef2ff",
+      strokeColor: "#4f46e5",
+    };
+  }
+
   return {
     backgroundColor: "#f5f3ff",
     strokeColor: "#7c3aed",
@@ -184,6 +226,8 @@ function getLayoutDirection(
 ) {
   switch (diagramType) {
     case "architecture":
+    case "cloud-infra":
+    case "cicd-pipeline":
       return "LR";
 
     case "web-mockup":

@@ -3,7 +3,7 @@ import { Sparkles, X } from "lucide-react";
 
 function Header({ setShowAiSidebar }: { setShowAiSidebar: any }) {
   return (
-    <div className="border-b border-gray-100 bg-gradient-to-br from-white via-white to-gray-50 p-5">
+    <div className="shrink-0 border-b border-gray-100 bg-gradient-to-br from-white via-white to-gray-50 p-5">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-white via-white to-gray-50 text-black shadow-sm">
